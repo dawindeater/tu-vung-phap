@@ -41,7 +41,7 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--f-body);padding-block:18px 56px;
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--f-body);padding-block:6px 56px;
   padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
 #app{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
 #app.narrow{max-width:720px}
@@ -50,17 +50,28 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 h1,h2,h3,p{margin:0}
 
 /* ---------- đầu trang ---------- */
-.top{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.brand{display:flex;gap:12px;align-items:center;min-width:0;background:none;border:0;padding:0;text-align:left}
+.top{position:sticky;top:0;z-index:20;background:var(--paper);display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+/* Trang bài học hẹp hơn trang chủ, nhưng thanh mục lục luôn rộng như nhau */
+#app.narrow .top{--w:min(1120px,calc(100vw - 32px));width:var(--w);margin-left:calc(50% - var(--w)/2)}
+.menu{display:flex;gap:2px;margin-left:auto}
+.menu button{background:none;border:0;border-radius:999px;padding:9px 13px;font-weight:500;font-size:15px;white-space:nowrap}
+.menu button:hover{background:var(--accent-soft)}
+.menu + .icon{margin-left:auto}
+.brk{display:none}
+.pill{border:1px solid var(--line-strong);border-radius:999px;padding:8px 16px;font-weight:600;font-size:15px;line-height:1.5;white-space:nowrap;background:var(--butter)}
+.pill.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.pill.err{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.pill.course{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pill .slim{display:none}
+.acct{position:relative}
+.pop{position:absolute;right:0;top:calc(100% + 10px);width:min(320px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line-strong);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;font-size:14.5px;box-shadow:0 10px 28px rgba(45,42,50,.14)}
+#trinh-do,#ga,#chu-diem,#khoa-hoc{scroll-margin-top:86px}
+.brand{display:flex;gap:12px;align-items:center;flex:none;background:none;border:0;padding:0;text-align:left}
 .logo{flex:none;width:42px;height:42px;border-radius:12px;background:var(--butter);display:grid;place-items:center;border:1px solid var(--line-strong)}
 .brand-name{display:block;font:600 22px/1.1 var(--f-display);letter-spacing:-.01em}
-.brand-sub{display:block;font:italic 400 13px/1.3 var(--f-display);color:var(--muted)}
-.icon{width:40px;height:40px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);display:grid;place-items:center}
+.icon{flex:none;width:40px;height:40px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);display:grid;place-items:center}
 
 /* ---------- mở đầu ---------- */
-.account{background:var(--surface);border:1px solid var(--line-strong);border-radius:18px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap}
-.account p{flex:1 1 260px;font-size:14.5px}
-.account .hintline{font-size:13.5px}
 .gsi{min-height:40px;color-scheme:light}
 .hero{display:flex;flex-direction:column;gap:10px;padding:20px 0 4px;max-width:720px}
 .eyebrow{font:600 11.5px/1.4 var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
@@ -70,10 +81,9 @@ h1,h2,h3,p{margin:0}
 
 /* ---------- tiêu đề mục ---------- */
 .sec{display:flex;flex-direction:column;gap:18px}
-.sec-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:end}
-.sec-no{grid-row:1/3;font:italic 400 44px/1 var(--f-display);color:var(--line-strong);font-variant-numeric:lining-nums}
+.sec-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.sec-no{font:italic 400 44px/1 var(--f-display);color:var(--line-strong);font-variant-numeric:lining-nums}
 .sec-head h2{font:600 clamp(24px,3.4vw,32px)/1.15 var(--f-display);letter-spacing:-.01em}
-.sec-head p{color:var(--muted);font-size:14.5px;grid-column:2}
 
 /* ---------- trình độ ---------- */
 .levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -83,7 +93,7 @@ h1,h2,h3,p{margin:0}
 .lv-tile{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font:600 24px/1 var(--f-display);border:1px solid var(--line-strong)}
 .lv-name{font:600 15.5px/1.3 var(--f-body)}
 .lv-meta{color:var(--muted);font-size:13px}
-.lv-tag{align-self:flex-start;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--accent-soft);color:var(--accent)}
+.lv-tag{align-self:flex-start;margin-top:auto;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--accent-soft);color:var(--accent)}
 .lv[disabled] .lv-tag{background:var(--line);color:var(--muted)}
 .lv[disabled] .lv-tile{opacity:.75}
 
@@ -110,7 +120,6 @@ h1,h2,h3,p{margin:0}
 .streak{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
 .streak-n{font:600 40px/1 var(--f-display);font-variant-numeric:tabular-nums}
 .streak-n small{font:600 14px var(--f-body);margin-left:6px}
-.streak p{grid-column:1/-1;font-size:13.5px;color:var(--muted)}
 .week{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;list-style:none;margin:4px 0 0;padding:0;text-align:center}
 .week li{display:flex;flex-direction:column;align-items:center;gap:5px;font:600 11px/1 var(--f-body);color:var(--muted)}
 .week i{width:30px;height:30px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-style:normal;font-size:13px;color:var(--ink)}
@@ -233,14 +242,32 @@ input[type=text]{width:100%;font:500 20px var(--f-display);padding:12px 16px;bor
   .hen{order:-1}
   .hen svg{max-width:260px}
 }
+@media (max-width:900px){
+  /* Màn hẹp: hàng trên là tên trang và đăng nhập, hàng dưới là các mục */
+  .top{position:relative;flex-wrap:wrap;gap:8px}
+  .acct{position:static;margin-left:auto}
+  .pop{top:62px}
+  .brk{display:block;order:1;flex-basis:100%}
+  .menu{order:2;margin-left:-10px}
+  .course{order:3;margin-left:auto}
+  .menu + .icon{margin-left:0}
+  #trinh-do,#ga,#chu-diem,#khoa-hoc{scroll-margin-top:16px}
+}
 @media (max-width:640px){
+  .brand{gap:8px}
+  .pill .wide{display:none}
+  .pill .slim{display:inline}
+  .brand-name{font-size:19px}
+  .logo,.icon{width:36px;height:36px}
+  .pill{font-size:13px;padding:7px 11px}
+  .menu{gap:0;margin-left:-6px}
+  .menu button{font-size:13.5px;padding:8px 6px}
   #app{gap:24px}
   .grid{grid-template-columns:1fr;gap:16px}
   .levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .lv{padding:12px;gap:10px}
   .lv-tile{width:46px;height:46px;font-size:20px;border-radius:12px}
   .sec-no{font-size:36px}
-  .brand-sub{display:none}
   .stages li span{font-size:10.5px}
   .stages b{width:26px;height:26px}
   .week i{width:28px;height:28px}
@@ -438,16 +465,13 @@ function coopView(){
  var st=streak();
  var feedBtns='<button class="btn" data-a="feed"'+((p.food<1||max)?' disabled':'')+'>Cho gà ăn</button>'+
   (p.food>=3&&!max?'<button class="btn ghost" data-a="feedall">Cho ăn hết</button>':'');
- return '<section class="coop" aria-labelledby="coop-h">'+
+ return '<section class="coop" id="ga" aria-labelledby="coop-h">'+
   '<div class="coop-text">'+
-   '<span class="eyebrow">Mon poussin · Nuôi gà</span>'+
    '<h2 id="coop-h">Gà của bạn <em>đang lớn</em></h2>'+
-   '<p class="lead">Mỗi lượt luyện tập xong được thức ăn: 1 phần, đạt từ 8/10 được thêm 2 phần. Cho gà ăn để gà lớn dần, từ quả trứng tới chú gà Pháp đội mũ nồi.</p>'+
+   '<p class="lead">Mỗi lượt luyện tập được 1 phần thức ăn, đạt từ 8/10 được 3 phần.</p>'+
    '<div class="panel-soft"><div class="feed-row"><span>'+need+'</span><span class="pct">'+pct+'%</span></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div>'+steps+'</div>'+
-   '<div class="panel-soft"><div class="food"><span class="food-n">Đã cho ăn <strong>'+p.fed+'</strong> lần · Thức ăn đang có: <strong>'+p.food+'</strong></span></div><div class="row">'+feedBtns+'</div>'+
-    ((p.fed===0&&p.food===0)?'<p class="hintline">Làm xong một lượt luyện tập để nhận phần thức ăn đầu tiên.</p>':'')+'</div>'+
+   '<div class="panel-soft"><div class="food"><span class="food-n">Đã cho ăn <strong>'+p.fed+'</strong> lần · Thức ăn đang có: <strong>'+p.food+'</strong></span></div><div class="row">'+feedBtns+'</div></div>'+
    '<div class="panel-soft streak"><span class="streak-n">'+st+'<small>ngày học liên tiếp</small></span><span></span>'+
-    '<p>Hôm nào có lật thẻ hoặc làm bài luyện là tính một ngày. Học liền mỗi ngày để chuỗi dài thêm.</p>'+
     '<ul class="week" aria-label="Các ngày học trong tuần này">'+week+'</ul></div>'+
   '</div>'+
   '<div class="hen'+(fx?' '+fx:'')+'">'+henSVG(s,STAGE_NAMES[s])+'<p class="hen-name">'+esc(STAGE_NAMES[s])+'</p><p class="status" role="status">'+esc(msg)+'</p></div>'+
@@ -529,19 +553,23 @@ function pad(n){return (n<10?'0':'')+n;}
 function head(){
  return '<header class="top"><button class="brand" data-a="home" aria-label="Từ Vựng Pháp, về trang chủ"><span class="logo" aria-hidden="true">'+
   '<svg width="26" height="26" viewBox="0 0 26 26"><ellipse cx="13" cy="14.5" rx="7.5" ry="9" fill="#fffdf9" stroke="#2d2a32" stroke-width="1.6"/><path d="M8 13l2.5-2 2.5 2.5 2.5-2.5 2.5 2" fill="none" stroke="#2d2a32" stroke-width="1.4" stroke-linejoin="round"/></svg></span>'+
-  '<span><span class="brand-name">Từ Vựng Pháp</span><span class="brand-sub">carnet de vocabulaire</span></span></button>'+
+  '<span><span class="brand-name">Từ Vựng Pháp</span></span></button>'+
+  /* Đang làm bài thì ẩn mục lục để không bấm nhầm mất lượt */
+  (S.view==='quiz'?'<span class="menu"></span>':
+   '<nav class="menu" aria-label="Mục lục"><button data-a="go" data-v="trinh-do">Trình độ</button><button data-a="go" data-v="ga">Gà của bạn</button><button data-a="go" data-v="chu-diem">Chủ điểm</button></nav>'+
+   '<i class="brk"></i>'+accountView()+'<button class="pill course" data-a="go" data-v="khoa-hoc">Khóa học</button>')+
   '<button class="icon" data-a="theme" aria-label="Đổi giao diện sáng hoặc tối"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></header>';
 }
-function secHead(no,title,sub){
- return '<div class="sec-head"><span class="sec-no" aria-hidden="true">'+no+'</span><h2>'+title+'</h2>'+(sub?'<p>'+sub+'</p>':'')+'</div>';
+function secHead(no,title){
+ return '<div class="sec-head"><span class="sec-no" aria-hidden="true">'+no+'</span><h2>'+title+'</h2></div>';
 }
 function levelsView(){
  var words=0,topics=0;if(TOPICS){topics=TOPICS.length;TOPICS.forEach(function(t){words+=t.wordCount||0;});}
  var L=[['A1','Sơ cấp 1','--butter',true],['A2','Sơ cấp 2','--sky',false],['B1','Trung cấp 1','--blush',false],['B2','Trung cấp 2','--mint',false]];
  return '<div class="levels">'+L.map(function(l){
-  var meta=l[3]?(TOPICS?topics+' chủ điểm · '+words+' từ':'Đang tải…'):'Đang soạn nội dung';
+  var meta=l[3]?(TOPICS?topics+' chủ điểm · '+words+' từ':'Đang tải…'):'';
   return '<button class="lv" '+(l[3]?'data-a="tolist" aria-current="true"':'disabled')+'><span class="lv-top"><span class="lv-tile" style="background:var('+l[2]+')">'+l[0]+'</span><span><span class="lv-name">Trình độ '+l[0]+'</span><br><span class="lv-meta">'+l[1]+'</span></span></span>'+
-   '<span class="lv-meta">'+meta+'</span><span class="lv-tag">'+(l[3]?'Đang học':'Sắp có')+'</span></button>';
+   (meta?'<span class="lv-meta">'+meta+'</span>':'')+'<span class="lv-tag">'+(l[3]?'Đang học':'Sắp có')+'</span></button>';
  }).join('')+'</div>';
 }
 function home(){
@@ -557,11 +585,11 @@ function home(){
     '<span class="bk-foot"><span class="dots">'+dots+'</span><span class="bk-row"><span>'+t.wordCount+' từ · '+n+' bài'+(d===n?' · <span class="done-badge">✓ Xong</span>':'')+'</span><span class="arr" aria-hidden="true">→</span></span></span></span></button></li>';
   }).join('')+'</ul>';
  }
- return '<section class="hero"><span class="eyebrow">Sổ tay từ vựng · Niveau A1</span><h1>Mỗi ngày một ít, <em>từng chữ</em> một.</h1>'+
-  '<p class="lead">Học từ vựng tiếng Pháp theo chủ điểm: lật thẻ, nghe đọc, làm 10 câu luyện tập. Học xong thì nhớ cho gà ăn.</p></section>'+
-  '<section class="sec">'+secHead('01','Trình độ','Bắt đầu từ A1. Các trình độ tiếp theo đang được soạn.')+levelsView()+'</section>'+
-  accountView()+coopView()+
-  '<section class="sec" id="chu-diem">'+secHead('02','Chủ điểm A1',(TOPICS?TOPICS.length+' chủ điểm':'Các chủ điểm')+', mỗi chủ điểm chia thành các bài ngắn khoảng 10 từ.')+(cards||loadBox())+'</section>';
+ return '<section class="hero"><h1>Mỗi ngày một ít, <em>từng chữ</em> một.</h1>'+
+  '<p class="lead">Học từ vựng tiếng Pháp theo chủ điểm, rồi cho gà ăn.</p></section>'+
+  '<section class="sec" id="trinh-do">'+secHead('01','Trình độ')+levelsView()+'</section>'+
+  coopView()+
+  '<section class="sec" id="chu-diem">'+secHead('02','Chủ điểm A1')+(cards||loadBox())+'</section>';
 }
 function topicView(){
  var t=topicInfo(S.topic),d=DATA[S.topic];
@@ -577,7 +605,7 @@ function topicView(){
 function lessonView(){
  var L=S.lesson,ws=L.words,t=topicInfo(S.topic);
  var h='<button class="back" data-a="totopic">← '+esc(t?t.vi:'Chủ điểm')+'</button>'+
- '<div><span class="eyebrow">Bài học</span><h2 style="font:600 clamp(24px,5vw,32px)/1.2 var(--f-display)">'+esc(L.title)+'</h2></div>'+
+ '<div><h2 style="font:600 clamp(24px,5vw,32px)/1.2 var(--f-display)">'+esc(L.title)+'</h2></div>'+
  '<div class="tabs" role="tablist"><button role="tab" data-a="tab" data-v="cards" aria-selected="'+(S.tab==='cards')+'">Học từ</button><button role="tab" data-a="tab" data-v="practice" aria-selected="'+(S.tab==='practice')+'">Luyện tập</button></div>';
  if(!ttsOK)h+='<p class="notice">Máy bạn chưa có giọng đọc tiếng Pháp, vui lòng cài đặt trong setting của máy cá nhân</p>';
  if(S.tab==='cards'){
@@ -593,7 +621,7 @@ function lessonView(){
   }
  }else{
   var b=best(L.id);
-  h+='<div class="panel"><h3>10 câu, 3 dạng bài</h3><p class="hintline">Chọn nghĩa, nghe rồi chọn từ, gõ từ. Làm xong có điểm và thức ăn cho gà; từ 8/10 là hoàn thành bài.</p>'+
+  h+='<div class="panel"><h3>10 câu, 3 dạng bài</h3><p class="hintline">Đạt từ 8/10 là hoàn thành bài.</p>'+
   (b===null?'':'<p>Điểm cao nhất của bạn: <strong>'+b+'/10</strong>'+(b>=8?' <span class="done-badge">✓ Hoàn thành</span>':'')+'</p>')+
   '<div class="row"><button class="btn" data-a="start">'+(b===null?'Bắt đầu':'Làm lại')+'</button></div></div>';
  }
@@ -662,7 +690,7 @@ function quizView(){
   var msg=Q.score>=8?'Rất tốt! Bạn đã hoàn thành bài này.':(Q.score>=5?'Khá ổn. Xem lại các thẻ rồi thử lại để đạt 8/10.':'Hãy xem lại các thẻ từ rồi làm lại nhé.');
   var p=pet(),s=stageOf(p.fed);
   return '<div class="panel"><span class="eyebrow">'+esc(S.lesson.title)+'</span><p class="score">'+Q.score+'<span class="hintline"> / 10</span></p><p>'+esc(msg)+'</p>'+
-   '<div class="gain">'+henSVG(s,STAGE_NAMES[s])+'<div><p>Bạn nhận được <strong>+'+Q.gain+'</strong> phần thức ăn cho gà.</p><p class="hintline">Đang có '+p.food+' phần. Về trang chủ để cho gà ăn.</p></div></div>'+
+   '<div class="gain">'+henSVG(s,STAGE_NAMES[s])+'<div><p>Bạn nhận được <strong>+'+Q.gain+'</strong> phần thức ăn cho gà.</p><p class="hintline">Đang có '+p.food+' phần.</p></div></div>'+
    '<div class="row"><button class="btn" data-a="start">Làm lại</button><button class="btn ghost" data-a="leave">Về bài học</button><button class="btn ghost" data-a="tocoop">Cho gà ăn</button></div></div>';
  }
  var q=Q.qs[Q.i],w=q.w,h='';
@@ -683,10 +711,9 @@ function quizView(){
  return h+'</div>';
 }
 function foot(){
- return '<div class="cta"><div><h3>Muốn học sâu hơn cùng gia sư?</h3><p class="hintline">Ngữ pháp, phát âm và lộ trình đầy đủ có trong khóa học.</p></div><button class="btn" data-a="cta">Tìm hiểu khóa học</button>'+
+ return '<div class="cta" id="khoa-hoc"><div><h3>Muốn học sâu hơn cùng gia sư?</h3><p>Ngữ pháp, phát âm và lộ trình đầy đủ có trong khóa học.</p></div><button class="btn" data-a="cta">Tìm hiểu khóa học</button>'+
   (S.cta?'<p class="hintline" style="flex-basis:100%">Liên hệ của gia sư (Zalo hoặc biểu mẫu) sẽ được gắn ở đây. Hiện chưa có liên kết.</p>':'')+'</div>'+
-  '<p class="foot">'+(AC.user?'Tiến độ, gà và chuỗi ngày học được lưu vào tài khoản của bạn.':'Tiến độ, gà và chuỗi ngày học được lưu ngay trên trình duyệt này. Đổi thiết bị hoặc xóa dữ liệu trình duyệt thì sẽ mất.')+'</p>'+
-  '<p class="foot">Trang có ghi kết quả luyện tập ẩn danh (câu nào đúng, câu nào sai) để cải thiện bài học, không ghi tên hay chữ bạn gõ. <a href="/quyen-rieng-tu">Quyền riêng tư</a>.'+
+  '<p class="foot">Trang ghi kết quả luyện tập ẩn danh để cải thiện bài học. <a href="/quyen-rieng-tu">Quyền riêng tư</a>.'+
   (who()?' Đang ghi theo mã: <strong>'+esc(who().lop+(who().hv?' · '+who().hv:''))+'</strong>.':'')+'</p>';
 }
 function render(){
@@ -701,7 +728,7 @@ function render(){
 
 /* ---------- tài khoản: đăng nhập Google để lưu tiến độ lên máy chủ. Không đăng nhập vẫn học bình thường. ----------
    store.owner: mã tài khoản đang sở hữu tiến độ trên máy này; trống nghĩa là học kiểu khách. */
-var AC={ready:false,user:'',clientId:'',version:0,state:'',msg:'',confirm:false,busy:null,timer:0};
+var AC={ready:false,user:'',clientId:'',version:0,state:'',msg:'',confirm:false,open:false,off:false,busy:null,timer:0};
 var IN_APP=/Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly/i.test(navigator.userAgent);
 function num(v){return Math.max(0,Math.floor(+v)||0);}
 /* Gộp tiến độ của hai máy: mỗi bài lấy điểm cao nhất, ngày học lấy hợp, gà lấy tổng thức ăn lớn nhất. Gộp nhiều lần không bị cộng dồn. */
@@ -737,17 +764,18 @@ function syncNow(){
   if(AC.user!==user)return false;
   if(r.status===200){AC.version=r.j.version;setState('');return true;}
   if(r.status===409){AC.version=r.j.version;mergeIn(r.j.data);try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}return syncNow();}
-  if(r.status===401){signedOut();AC.msg='Phiên đăng nhập đã hết. Đăng nhập lại để lưu tiếp.';if(S.view==='home')render();return false;}
+  if(r.status===401){signedOut();AC.msg='Phiên đăng nhập đã hết. Đăng nhập lại để lưu tiếp.';AC.open=true;if(S.view!=='quiz')render();return false;}
   setState('err');return false;
  }).catch(function(){AC.busy=null;setState('err');return false;});
 }
-function setState(s){if(AC.state===s)return;AC.state=s;var el=document.getElementById('ac-state');if(el)el.textContent=stateText();}
+function setState(s){if(AC.state===s)return;AC.state=s;var el=document.getElementById('ac-state');if(el)el.textContent=stateText();
+ var b=document.getElementById('ac-pill');if(b){b.innerHTML=pillText();b.className=pillClass();}}
 function stateText(){return AC.state==='err'?'Chưa lưu được lên máy chủ. Trang sẽ thử lại khi có mạng, đừng xóa dữ liệu trình duyệt.':'Tiến độ được lưu tự động, mở máy khác vẫn học tiếp được.';}
 function onCredential(res){
  AC.msg='Đang đăng nhập…';render();
  api('POST','login',{credential:res.credential}).then(function(r){
   if(r.status!==200)throw 0;
-  AC.msg='';signedIn(r.j);track('login');render();
+  AC.msg='';AC.open=false;signedIn(r.j);track('login');render();
  }).catch(function(){AC.msg='Chưa đăng nhập được. Bạn thử lại nhé.';render();});
 }
 var gsi=0; /* 0 chưa tải, 1 đang tải, 2 sẵn sàng */
@@ -760,20 +788,33 @@ function googleButton(){
  s.onerror=function(){gsi=0;var b=document.getElementById('gsi');if(b)b.textContent='Không tải được nút đăng nhập Google.';};
  document.head.appendChild(s);
 }
+/* Nút trên thanh mục lục và khung nhỏ mở ra khi bấm */
+function pillText(){return !AC.user?'Đăng nhập':(AC.state==='err'?'! Chưa lưu':'✓ <span class="wide">Đã đăng nhập</span><span class="slim">Tài khoản</span>');}
+function pillClass(){return 'pill'+(!AC.user?'':(AC.state==='err'?' err':' on'));}
 function accountView(){
- if(!AC.ready||(!AC.user&&!AC.clientId))return '';
- var msg=AC.msg?'<br><strong role="status">'+esc(AC.msg)+'</strong>':'';
- if(!AC.user)return '<section class="account" aria-label="Tài khoản"><p>Đăng nhập để giữ gà và chuỗi ngày học khi đổi máy. Không đăng nhập vẫn học được.'+msg+'</p>'+
-  (IN_APP?'<p class="hintline">Google không cho đăng nhập trong ứng dụng này. Hãy bấm menu của ứng dụng và chọn mở bằng Chrome hoặc Safari.</p>':'<div class="gsi" id="gsi"></div>')+'</section>';
- if(AC.confirm)return '<section class="account" aria-label="Tài khoản"><p><strong>Xóa tài khoản và toàn bộ tiến độ?</strong> Không khôi phục được.'+msg+'</p><div class="row"><button class="btn small ghost" data-a="delno">Giữ lại</button><button class="btn small" data-a="delyes">Xóa vĩnh viễn</button></div></section>';
- return '<section class="account" aria-label="Tài khoản"><p><strong>Đã đăng nhập.</strong> <span id="ac-state">'+esc(stateText())+'</span>'+msg+'</p><div class="row"><button class="btn small ghost" data-a="logout">Đăng xuất</button><button class="btn small ghost" data-a="delask">Xóa tài khoản</button></div></section>';
+ if(AC.off||(AC.ready&&!AC.user&&!AC.clientId))return '';
+ /* Chưa biết trạng thái thì giữ chỗ để thanh không bị nhảy */
+ return '<div class="acct"'+(AC.ready?'':' style="visibility:hidden"')+'><button class="'+pillClass()+'" id="ac-pill" data-a="account" aria-expanded="'+AC.open+'">'+pillText()+'</button>'+(AC.open?accountPop():'')+'</div>';
+}
+function accountPop(){
+ var h=AC.msg?'<strong role="status">'+esc(AC.msg)+'</strong>':'';
+ if(!AC.user)h+='<p>Đăng nhập để giữ gà và chuỗi ngày học khi đổi máy. Không đăng nhập thì tiến độ chỉ nằm trên trình duyệt này.</p>'+
+  (IN_APP?'<p>Google không cho đăng nhập trong ứng dụng này. Hãy bấm menu của ứng dụng và chọn mở bằng Chrome hoặc Safari.</p>':'<div class="gsi" id="gsi"></div>');
+ else if(AC.confirm)h+='<p><strong>Xóa tài khoản và toàn bộ tiến độ?</strong> Không khôi phục được.</p><div class="row"><button class="btn small ghost" data-a="delno">Giữ lại</button><button class="btn small" data-a="delyes">Xóa vĩnh viễn</button></div>';
+ else h+='<p id="ac-state">'+esc(stateText())+'</p><div class="row"><button class="btn small ghost" data-a="logout">Đăng xuất</button><button class="btn small ghost" data-a="delask">Xóa tài khoản</button></div>';
+ return '<div class="pop">'+h+'</div>';
+}
+function closeAccount(){
+ AC.open=false;AC.confirm=false;AC.msg='';
+ var p=document.querySelector('.pop'),b=document.getElementById('ac-pill');
+ if(p)p.remove();if(b)b.setAttribute('aria-expanded','false');
 }
 function logout(){
  AC.msg='';
  /* Lưu nốt rồi mới xóa trên máy này, để người dùng chung máy không thấy tiến độ của nhau */
  syncNow().then(function(ok){
   if(!ok){if(AC.user)AC.msg='Chưa lưu được tiến độ nên chưa đăng xuất. Kiểm tra mạng rồi thử lại.';render();return;}
-  return api('POST','logout').then(function(){signedOut();clearLocal();save();render();});
+  return api('POST','logout').then(function(){signedOut();AC.open=false;clearLocal();save();render();});
  }).catch(function(){AC.msg='Chưa đăng xuất được. Kiểm tra mạng rồi thử lại.';render();});
 }
 function deleteAccount(){
@@ -781,13 +822,13 @@ function deleteAccount(){
   .catch(function(){AC.msg='Chưa xóa được. Bạn thử lại nhé.';render();});
 }
 function loadAccount(){
- if(!/^https?:$/.test(location.protocol))return;
+ if(!/^https?:$/.test(location.protocol)){AC.off=true;return;}
  api('GET','me').then(function(r){
-  if(r.status!==200)return;
+  if(r.status!==200)throw 0;
   AC.ready=true;AC.clientId=r.j.clientId||'';
   if(r.j.user)signedIn(r.j);
-  if(S.view==='home')render();
- }).catch(function(){}); /* không có máy chủ (vd. Live Server, Netlify) thì ẩn phần tài khoản */
+  if(S.view!=='quiz')render();
+ }).catch(function(){AC.off=true;var e=document.querySelector('.acct');if(e)e.remove();}); /* không có máy chủ (vd. Live Server) thì ẩn phần tài khoản */
 }
 window.addEventListener('online',function(){if(AC.state==='err')syncSoon();});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&AC.timer)syncNow();});
@@ -814,6 +855,11 @@ function feed(n){
  render();
 }
 function goHome(){trackAnswers(S.quiz,false);S.view='home';S.topic=null;S.lesson=null;S.quiz=null;if(location.hash){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}render();if(!TOPICS)loadTopics();}
+/* Cuộn tới một mục; mục không có ở trang đang xem thì về trang chủ trước */
+function goTo(id){
+ if(!document.getElementById(id))goHome();
+ var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+}
 function act(a,b){
  var Q=S.quiz,q=Q&&Q.qs&&Q.qs[Q.i];
  switch(a){
@@ -825,7 +871,9 @@ function act(a,b){
    break;
   case 'totopic':S.view='topic';S.lesson=null;S.quiz=null;render();window.scrollTo(0,0);break;
   case 'home':goHome();window.scrollTo(0,0);break;
-  case 'tolist':var el=document.getElementById('chu-diem');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});break;
+  case 'tolist':goTo('chu-diem');break;
+  case 'go':goTo(b.dataset.v);break;
+  case 'account':if(AC.open)closeAccount();else{AC.open=true;render();var pb=document.getElementById('ac-pill');if(pb)pb.focus({preventScroll:true});}break;
   case 'tocoop':goHome();var c=document.querySelector('.coop');if(c)c.scrollIntoView({block:'start'});break;
   case 'retry':if(S.view==='home')loadTopics();else loadTopic(S.topic);break;
   case 'tab':S.tab=b.dataset.v;render();break;
@@ -863,6 +911,8 @@ function act(a,b){
 }
 app.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b||b.disabled)return;act(b.dataset.a,b);});
 app.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='ans'){e.preventDefault();act('check',e.target);}});
+document.addEventListener('click',function(e){if(AC.open&&!e.target.closest('.acct'))closeAccount();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&AC.open){closeAccount();var b=document.getElementById('ac-pill');if(b)b.focus();}});
 track('page_view');
 if(location.hash==='#thongke')S.view='stats';
 /* Chỉ để chạy kiểm tra tự động: mở trang với #kiemtra thì mới có window.FRV. */
