@@ -58,6 +58,10 @@ h1,h2,h3,p{margin:0}
 .icon{width:40px;height:40px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);display:grid;place-items:center}
 
 /* ---------- mở đầu ---------- */
+.account{background:var(--surface);border:1px solid var(--line-strong);border-radius:18px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap}
+.account p{flex:1 1 260px;font-size:14.5px}
+.account .hintline{font-size:13.5px}
+.gsi{min-height:40px;color-scheme:light}
 .hero{display:flex;flex-direction:column;gap:10px;padding:20px 0 4px;max-width:720px}
 .eyebrow{font:600 11.5px/1.4 var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .hero h1{font:400 clamp(34px,6vw,56px)/1.08 var(--f-display);letter-spacing:-.02em;text-wrap:balance}
@@ -265,13 +269,42 @@ try{var raw=localStorage.getItem(KEY);
 }catch(e){}
 if(!store.progress||typeof store.progress!=='object')store.progress={};
 if(!store.days||typeof store.days!=='object')store.days={};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}if(typeof syncSoon==='function')syncSoon();}
 
-/* Đo sự kiện: chỉ lưu tên sự kiện, chủ điểm, mã bài và điểm số. Không lưu tên, email hay chữ học viên gõ. */
+/* Đo sự kiện: lưu tên sự kiện, chủ điểm, mã bài, điểm số, từng câu đúng/sai và mã lớp, mã học viên ẩn danh (nếu mở bằng link lớp).
+   Không lưu tên, email hay chữ học viên gõ. Chi tiết: docs/tracking_plan.md */
 var EVT_KEY='fr-vocab-events-v1';
 function track(n,p){try{var l=JSON.parse(localStorage.getItem(EVT_KEY)||'[]');l.push({n:n,t:Date.now(),p:p||{}});if(l.length>500)l=l.slice(-500);localStorage.setItem(EVT_KEY,JSON.stringify(l));}catch(e){}
  /* Gửi lên công cụ thống kê (Umami) nếu trang có nhúng script của nó. */
  try{if(window.umami&&typeof window.umami.track==='function')window.umami.track(n,p||{});}catch(e){}}
+/* Mã lớp và mã học viên ẩn danh lấy từ link, ví dụ ?lop=A1-1&hv=L01. Nhớ lại cho lần sau; mở link khác thì đổi mã. */
+(function(){
+ var u;try{u=new URLSearchParams(location.search);}catch(e){return;}
+ function code(k){var v=(u.get(k)||'').trim().toUpperCase();return /^[A-Z0-9-]{1,20}$/.test(v)?v:'';}
+ var lop=code('lop');if(lop){store.who={lop:lop,hv:code('hv')};save();}
+})();
+function who(){var w=store.who;return w&&typeof w==='object'&&w.lop?w:null;}
+/* Mã phiên: ngẫu nhiên, đổi khi mở tab mới hoặc nghỉ quá 30 phút. */
+var SES={id:'',t:0};
+function sessionCode(){
+ var now=Date.now();
+ if(!SES.id){try{SES=JSON.parse(sessionStorage.getItem('fr-vocab-session'))||SES;}catch(e){}}
+ if(!SES.id||now-SES.t>30*60*1000)SES.id=Math.random().toString(36).slice(2,8);
+ SES.t=now;try{sessionStorage.setItem('fr-vocab-session',JSON.stringify(SES));}catch(e){}
+ return SES.id;
+}
+/* Gộp các câu của một lượt vào một sự kiện để tiết kiệm hạn mức Umami (chuỗi tối đa 500 ký tự).
+   Mỗi câu: <mã từ bỏ tiền tố chủ điểm>:<dạng><kết quả>; dạng m=chọn nghĩa, l=nghe, t=gõ; kết quả 1=đúng, 0=sai, d=chỉ sai dấu. */
+function trackAnswers(Q,done){
+ if(!Q||Q.sent)return;
+ var a=Q.qs.filter(function(q){return q.done;}).map(function(q){
+  return q.w.id.replace(/^t\d+-/,'')+':'+{meaning:'m',listen:'l',type:'t'}[q.t]+(q.ok?'1':(q.near?'d':'0'));});
+ if(!a.length)return;
+ Q.sent=true;
+ var p={lesson:Q.lid,session:sessionCode(),done:done?1:0,answers:a.join(',')},w=who();
+ if(w){p.lop=w.lop;if(w.hv)p.hv=w.hv;}
+ track('practice_answers',p);
+}
 function stats(){
  var l=[];try{l=JSON.parse(localStorage.getItem(EVT_KEY)||'[]');}catch(e){}
  function c(n){return l.filter(function(e){return e.n===n;}).length;}
@@ -527,7 +560,7 @@ function home(){
  return '<section class="hero"><span class="eyebrow">Sổ tay từ vựng · Niveau A1</span><h1>Mỗi ngày một ít, <em>từng chữ</em> một.</h1>'+
   '<p class="lead">Học từ vựng tiếng Pháp theo chủ điểm: lật thẻ, nghe đọc, làm 10 câu luyện tập. Học xong thì nhớ cho gà ăn.</p></section>'+
   '<section class="sec">'+secHead('01','Trình độ','Bắt đầu từ A1. Các trình độ tiếp theo đang được soạn.')+levelsView()+'</section>'+
-  coopView()+
+  accountView()+coopView()+
   '<section class="sec" id="chu-diem">'+secHead('02','Chủ điểm A1',(TOPICS?TOPICS.length+' chủ điểm':'Các chủ điểm')+', mỗi chủ điểm chia thành các bài ngắn khoảng 10 từ.')+(cards||loadBox())+'</section>';
 }
 function topicView(){
@@ -652,7 +685,9 @@ function quizView(){
 function foot(){
  return '<div class="cta"><div><h3>Muốn học sâu hơn cùng gia sư?</h3><p class="hintline">Ngữ pháp, phát âm và lộ trình đầy đủ có trong khóa học.</p></div><button class="btn" data-a="cta">Tìm hiểu khóa học</button>'+
   (S.cta?'<p class="hintline" style="flex-basis:100%">Liên hệ của gia sư (Zalo hoặc biểu mẫu) sẽ được gắn ở đây. Hiện chưa có liên kết.</p>':'')+'</div>'+
-  '<p class="foot">Tiến độ, gà và chuỗi ngày học được lưu ngay trên trình duyệt này. Đổi thiết bị hoặc xóa dữ liệu trình duyệt thì sẽ mất.</p>';
+  '<p class="foot">'+(AC.user?'Tiến độ, gà và chuỗi ngày học được lưu vào tài khoản của bạn.':'Tiến độ, gà và chuỗi ngày học được lưu ngay trên trình duyệt này. Đổi thiết bị hoặc xóa dữ liệu trình duyệt thì sẽ mất.')+'</p>'+
+  '<p class="foot">Trang có ghi kết quả luyện tập ẩn danh (câu nào đúng, câu nào sai) để cải thiện bài học, không ghi tên hay chữ bạn gõ. <a href="/quyen-rieng-tu">Quyền riêng tư</a>.'+
+  (who()?' Đang ghi theo mã: <strong>'+esc(who().lop+(who().hv?' · '+who().hv:''))+'</strong>.':'')+'</p>';
 }
 function render(){
  var body;
@@ -660,8 +695,102 @@ function render(){
  else body=S.view==='home'?home():(S.view==='topic'?topicView():(S.view==='lesson'?lessonView():(S.view==='stats'?statsView():quizView())));
  app.className=S.view==='home'?'':'narrow';
  app.innerHTML=head()+body+(S.view==='quiz'||S.view==='stats'?'':foot());
+ googleButton();
  if(S.view==='quiz'&&S.quiz&&!S.quiz.finished){var q=S.quiz.qs[S.quiz.i];if(q.t==='type'&&!q.done){var i=document.getElementById('ans');if(i)i.focus({preventScroll:true});}}
 }
+
+/* ---------- tài khoản: đăng nhập Google để lưu tiến độ lên máy chủ. Không đăng nhập vẫn học bình thường. ----------
+   store.owner: mã tài khoản đang sở hữu tiến độ trên máy này; trống nghĩa là học kiểu khách. */
+var AC={ready:false,user:'',clientId:'',version:0,state:'',msg:'',confirm:false,busy:null,timer:0};
+var IN_APP=/Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly/i.test(navigator.userAgent);
+function num(v){return Math.max(0,Math.floor(+v)||0);}
+/* Gộp tiến độ của hai máy: mỗi bài lấy điểm cao nhất, ngày học lấy hợp, gà lấy tổng thức ăn lớn nhất. Gộp nhiều lần không bị cộng dồn. */
+function mergeIn(d){
+ if(!d||typeof d!=='object')return;
+ var k,a,b,p=d.progress||{};
+ for(k in p){a=store.progress[k]||{};b=p[k]||{};store.progress[k]={best:Math.max(num(a.best),num(b.best)),tries:Math.max(num(a.tries),num(b.tries))};}
+ for(k in d.days||{})store.days[k]=1;
+ a=pet();b=d.pet||{};
+ var fed=Math.max(a.fed,num(b.fed)),total=Math.max(a.food+a.fed,num(b.food)+num(b.fed));
+ a.fed=fed;a.food=Math.max(0,total-fed);
+}
+function clearLocal(){store.progress={};store.days={};store.pet=null;delete store.owner;}
+function api(method,path,body){
+ return fetch('/api/'+path,{method:method,credentials:'same-origin',keepalive:method==='PUT',cache:'no-store',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined})
+  .then(function(r){return r.json().then(function(j){return {status:r.status,j:j};});});
+}
+function signedIn(j){
+ /* Tiến độ trên máy là của tài khoản khác thì bỏ, không gộp vào tài khoản này */
+ if(store.owner&&store.owner!==j.user)clearLocal();
+ AC.user=j.user;AC.version=j.version||0;mergeIn(j.data);store.owner=j.user;save();
+}
+function signedOut(){AC.user='';AC.version=0;AC.state='';AC.confirm=false;clearTimeout(AC.timer);AC.timer=0;}
+function syncSoon(){if(!AC||!AC.user)return; /* save() có thể chạy trước khi AC được tạo */
+ clearTimeout(AC.timer);AC.timer=setTimeout(syncNow,1500);}
+function syncNow(){
+ clearTimeout(AC.timer);AC.timer=0;
+ if(!AC.user)return Promise.resolve(true);
+ if(AC.busy)return AC.busy.then(syncNow);
+ var user=AC.user;
+ return AC.busy=api('PUT','progress',{user:user,version:AC.version,data:{progress:store.progress,days:store.days,pet:pet()}}).then(function(r){
+  AC.busy=null;
+  if(AC.user!==user)return false;
+  if(r.status===200){AC.version=r.j.version;setState('');return true;}
+  if(r.status===409){AC.version=r.j.version;mergeIn(r.j.data);try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}return syncNow();}
+  if(r.status===401){signedOut();AC.msg='Phiên đăng nhập đã hết. Đăng nhập lại để lưu tiếp.';if(S.view==='home')render();return false;}
+  setState('err');return false;
+ }).catch(function(){AC.busy=null;setState('err');return false;});
+}
+function setState(s){if(AC.state===s)return;AC.state=s;var el=document.getElementById('ac-state');if(el)el.textContent=stateText();}
+function stateText(){return AC.state==='err'?'Chưa lưu được lên máy chủ. Trang sẽ thử lại khi có mạng, đừng xóa dữ liệu trình duyệt.':'Tiến độ được lưu tự động, mở máy khác vẫn học tiếp được.';}
+function onCredential(res){
+ AC.msg='Đang đăng nhập…';render();
+ api('POST','login',{credential:res.credential}).then(function(r){
+  if(r.status!==200)throw 0;
+  AC.msg='';signedIn(r.j);track('login');render();
+ }).catch(function(){AC.msg='Chưa đăng nhập được. Bạn thử lại nhé.';render();});
+}
+var gsi=0; /* 0 chưa tải, 1 đang tải, 2 sẵn sàng */
+function googleButton(){
+ var box=document.getElementById('gsi');if(!box)return;
+ if(gsi===2){google.accounts.id.renderButton(box,{theme:'outline',size:'large',shape:'pill',text:'signin_with',locale:'vi'});return;}
+ if(gsi===1)return;
+ gsi=1;var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
+ s.onload=function(){google.accounts.id.initialize({client_id:AC.clientId,callback:onCredential});gsi=2;googleButton();};
+ s.onerror=function(){gsi=0;var b=document.getElementById('gsi');if(b)b.textContent='Không tải được nút đăng nhập Google.';};
+ document.head.appendChild(s);
+}
+function accountView(){
+ if(!AC.ready||(!AC.user&&!AC.clientId))return '';
+ var msg=AC.msg?'<br><strong role="status">'+esc(AC.msg)+'</strong>':'';
+ if(!AC.user)return '<section class="account" aria-label="Tài khoản"><p>Đăng nhập để giữ gà và chuỗi ngày học khi đổi máy. Không đăng nhập vẫn học được.'+msg+'</p>'+
+  (IN_APP?'<p class="hintline">Google không cho đăng nhập trong ứng dụng này. Hãy bấm menu của ứng dụng và chọn mở bằng Chrome hoặc Safari.</p>':'<div class="gsi" id="gsi"></div>')+'</section>';
+ if(AC.confirm)return '<section class="account" aria-label="Tài khoản"><p><strong>Xóa tài khoản và toàn bộ tiến độ?</strong> Không khôi phục được.'+msg+'</p><div class="row"><button class="btn small ghost" data-a="delno">Giữ lại</button><button class="btn small" data-a="delyes">Xóa vĩnh viễn</button></div></section>';
+ return '<section class="account" aria-label="Tài khoản"><p><strong>Đã đăng nhập.</strong> <span id="ac-state">'+esc(stateText())+'</span>'+msg+'</p><div class="row"><button class="btn small ghost" data-a="logout">Đăng xuất</button><button class="btn small ghost" data-a="delask">Xóa tài khoản</button></div></section>';
+}
+function logout(){
+ AC.msg='';
+ /* Lưu nốt rồi mới xóa trên máy này, để người dùng chung máy không thấy tiến độ của nhau */
+ syncNow().then(function(ok){
+  if(!ok){if(AC.user)AC.msg='Chưa lưu được tiến độ nên chưa đăng xuất. Kiểm tra mạng rồi thử lại.';render();return;}
+  return api('POST','logout').then(function(){signedOut();clearLocal();save();render();});
+ }).catch(function(){AC.msg='Chưa đăng xuất được. Kiểm tra mạng rồi thử lại.';render();});
+}
+function deleteAccount(){
+ api('DELETE','account').then(function(r){if(r.status!==200)throw 0;signedOut();clearLocal();save();AC.msg='Đã xóa tài khoản.';render();})
+  .catch(function(){AC.msg='Chưa xóa được. Bạn thử lại nhé.';render();});
+}
+function loadAccount(){
+ if(!/^https?:$/.test(location.protocol))return;
+ api('GET','me').then(function(r){
+  if(r.status!==200)return;
+  AC.ready=true;AC.clientId=r.j.clientId||'';
+  if(r.j.user)signedIn(r.j);
+  if(S.view==='home')render();
+ }).catch(function(){}); /* không có máy chủ (vd. Live Server, Netlify) thì ẩn phần tài khoản */
+}
+window.addEventListener('online',function(){if(AC.state==='err')syncSoon();});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&AC.timer)syncNow();});
 
 /* ---------- actions ---------- */
 function answer(q,ok,msg){q.done=true;q.ok=ok;q.msg=msg||'';if(ok)S.quiz.score++;}
@@ -671,6 +800,7 @@ function finishQuiz(Q){
  pr.best=Math.max(pr.best,Q.score);pr.tries=(pr.tries||0)+1;store.progress[Q.lid]=pr;
  Q.gain=Q.score>=8?FOOD_PASS:1;pet().food+=Q.gain;markDay();save();
  track('pet_food_earned',{topic:Q.tid,lesson:Q.lid,amount:Q.gain});
+ trackAnswers(Q,true);
  track('practice_finish',{topic:Q.tid,lesson:Q.lid,score:Q.score});
  if(first){track('lesson_complete',{topic:Q.tid,lesson:Q.lid});var ti=topicInfo(Q.tid);if(ti&&topicComplete(ti))track('topic_complete',{topic:Q.tid});}
 }
@@ -683,7 +813,7 @@ function feed(n){
  else{S.petFx='eat';S.petMsg=k>1?'Gà ăn liền '+k+' phần, no căng!':'Gà mổ thóc ngon lành!';}
  render();
 }
-function goHome(){S.view='home';S.topic=null;S.lesson=null;S.quiz=null;if(location.hash){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}render();if(!TOPICS)loadTopics();}
+function goHome(){trackAnswers(S.quiz,false);S.view='home';S.topic=null;S.lesson=null;S.quiz=null;if(location.hash){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}render();if(!TOPICS)loadTopics();}
 function act(a,b){
  var Q=S.quiz,q=Q&&Q.qs&&Q.qs[Q.i];
  switch(a){
@@ -706,11 +836,15 @@ function act(a,b){
    if(S.view==='lesson'){S.idx=(S.idx+1)%S.lesson.words.length;S.flip=false;render();}
    else if(Q){if(Q.i<Q.qs.length-1){Q.i++;}else{finishQuiz(Q);}render();window.scrollTo(0,0);}
    break;
+  case 'logout':logout();break;
+  case 'delask':AC.confirm=true;AC.msg='';render();break;
+  case 'delno':AC.confirm=false;render();break;
+  case 'delyes':deleteAccount();break;
   case 'feed':feed(1);break;
   case 'feedall':feed(9999);break;
   case 'speak':track('audio_play',{topic:S.topic,lesson:S.lesson?S.lesson.id:null});speak(b.dataset.t);break;
-  case 'start':track('practice_start',{topic:S.topic,lesson:S.lesson.id});S.quiz=buildQuiz(DATA[S.topic],S.lesson);S.view='quiz';render();window.scrollTo(0,0);break;
-  case 'leave':S.view='lesson';S.tab='practice';S.quiz=null;render();window.scrollTo(0,0);break;
+  case 'start':sessionCode();track('practice_start',{topic:S.topic,lesson:S.lesson.id});S.quiz=buildQuiz(DATA[S.topic],S.lesson);S.view='quiz';render();window.scrollTo(0,0);break;
+  case 'leave':trackAnswers(Q,false);S.view='lesson';S.tab='practice';S.quiz=null;render();window.scrollTo(0,0);break;
   case 'cta':if(!S.cta)track('cta_click',{topic:S.topic});S.cta=!S.cta;render();break;
   case 'pick':
    if(!q||q.done)break;var i=+b.dataset.i;q.picked=i;
@@ -723,7 +857,7 @@ function act(a,b){
    if(!v.trim()){q.msg='Hãy gõ một từ.';render();break;}
    var ok=q.w.accept.some(function(x){return norm(x)===norm(v);});
    var near=!ok&&q.w.accept.some(function(x){return strip(x)===strip(v);});
-   answer(q,ok,near?'Gần đúng, kiểm tra dấu.':'');render();
+   q.near=near;answer(q,ok,near?'Gần đúng, kiểm tra dấu.':'');render();
    break;
  }
 }
@@ -735,6 +869,7 @@ if(location.hash==='#thongke')S.view='stats';
 if(location.hash==='#kiemtra')window.FRV={buildQuiz:buildQuiz,setTTS:function(v){ttsOK=!!v;},store:store,render:render};
 render();
 if(location.protocol!=='file:')loadTopics();
+loadAccount();
 })();
 </script>
 </body>

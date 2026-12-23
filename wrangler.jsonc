@@ -1,0 +1,16 @@
+{
+  // Cấu hình deploy lên Cloudflare Workers.
+  // Trang tĩnh lấy từ thư mục gốc, trừ những gì ghi trong .assetsignore. src/worker.js chỉ xử lý /api/*.
+  "name": "tu-vung-phap",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "tuvungphap.phng.id.vn", "custom_domain": true }],
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "tu-vung-phap-db", "database_id": "6a7241ed-a9fb-44af-af48-d760d41f59e4", "migrations_dir": "migrations" }
+  ],
+  // Client ID của Google (công khai, không phải mật khẩu). Để trống thì phần đăng nhập bị ẩn.
+  "vars": { "GOOGLE_CLIENT_ID": "" }
+}

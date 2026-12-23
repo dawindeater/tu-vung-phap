@@ -1,0 +1,17 @@
+# Các file có trong repo nhưng không đưa lên web
+.git
+.gitignore
+.assetsignore
+.vscode
+.wrangler
+node_modules
+wrangler.jsonc
+README.md
+data-src
+scripts
+docs
+src
+migrations
+package.json
+package-lock.json
+.dev.vars
