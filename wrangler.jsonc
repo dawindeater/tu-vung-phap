@@ -12,5 +12,5 @@
     { "binding": "DB", "database_name": "tu-vung-phap-db", "database_id": "6a7241ed-a9fb-44af-af48-d760d41f59e4", "migrations_dir": "migrations" }
   ],
   // Client ID của Google (công khai, không phải mật khẩu). Để trống thì phần đăng nhập bị ẩn.
-  "vars": { "GOOGLE_CLIENT_ID": "" }
+  "vars": { "GOOGLE_CLIENT_ID": "452686671669-5qd9fa1a3a0cthichpap8f7l24e6q9df.apps.googleusercontent.com" }
 }
